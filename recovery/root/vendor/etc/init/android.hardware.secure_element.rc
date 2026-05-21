@@ -1,0 +1,7 @@
+service gto_secure_element_aidl_service /vendor/bin/hw/android.hardware.secure_element-service-aidl
+    class hal
+    user root
+    group root secure_element nfc
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64:/bin
+    seclabel u:r:recovery:s0
+    disabled

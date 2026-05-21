@@ -1,0 +1,37 @@
+# Copyright (C) 2026 delvoryx
+# SPDX-License-Identifier: GPL-3.0-only
+
+on init
+    start vendor.qseecomd
+
+on property:vendor.sys.listeners.registered=true
+    start vendor.ssgtzd
+    start vendor.gatekeeper_default
+    start vendor.keymint-qti
+
+on property:twrp.all.users.decrypted=true
+    stop keystore2
+    stop vendor.keymint-qti
+    stop vendor.gatekeeper_default
+    stop vendor.ssgtzd
+    stop vendor.qseecomd
+    
+    #setprop twrp.firmware.mounted false
+
+on property:of_decryption_failed=true
+    stop keystore2
+    stop vendor.keymint-qti
+    stop vendor.gatekeeper_default
+    stop vendor.ssgtzd
+    stop vendor.qseecomd
+    
+    #setprop twrp.firmware.mounted false
+
+on property:ro.twrp.fastbootd=1 && property:twrp.firmware.mounted=true
+    setprop twrp.firmware.mounted false
+
+on property:twrp.firmware.mounted=false && property:twrp.firmware.umounted=
+    umount /vendor/firmware_mnt
+    umount /mnt/vendor/persist
+
+    setprop twrp.firmware.umounted true

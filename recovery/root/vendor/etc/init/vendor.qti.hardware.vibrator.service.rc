@@ -1,0 +1,29 @@
+on late-init
+    chown system system /sys/class/qcom-haptics/primitive_duration
+    chmod 0600 /sys/class/qcom-haptics/primitive_duration
+
+on post-fs-data
+    chmod 0666 /dev/awinic_haptic
+    #chown system system /dev/aac_richtap_dev
+    chown system system /dev/awinic_haptic
+
+service vendor.qti.vibrator /vendor/bin/hw/vendor.qti.hardware.vibrator.service
+    class hal
+    user root
+    group root system input
+    seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64:/bin
+    setenv RICHTAP_DEVICE_PATH  /dev/awinic_haptic
+    setenv ENV_RICHTAP_CONFIG_PATH /vendor/odm/etc/aac_richtap.config
+
+on early-boot
+    setprop ro.vendor.haptics.adaptive_haptic_supported true
+    setprop vendor.haptic.calibrate.done 1
+    chown system system /sys/class/leds/vibrator/duration_aw
+    chown system system /sys/class/leds/vibrator/activate_aw
+    chmod 0664 /sys/class/leds/vibrator/duration_aw
+    chmod 0664 /sys/class/leds/vibrator/activate_aw
+    chmod 0666 /dev/awinic_hapticr
+    chown system system /dev/awinic_haptic
+    stop vendor.qti.vibrator
+    start vendor.qti.vibrator

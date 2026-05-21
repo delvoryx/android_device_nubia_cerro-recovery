@@ -1,0 +1,51 @@
+# Copyright (C) 2026 delvoryx
+# SPDX-License-Identifier: GPL-3.0-only
+
+import init.recovery.encryption.rc
+
+service start_adsp /system/bin/sh /system/bin/start_adsp.sh
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+on early-init
+    loglevel 7
+    write /sys/fs/selinux/enforce 0
+
+on init
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    
+    mkdir /vendor/firmware_mnt
+    mkdir /mnt/vendor/persist
+
+    write /sys/class/backlight/panel0-backlight/brightness 800
+    start vendor.boot-qti
+
+on property:orangefox.postinit.status=1
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist ro
+
+    wait /vendor/firmware_mnt/image/adsp.mdt 1
+
+    start start_adsp
+
+    #setprop twrp.firmware.mounted true
+
+on early-boot
+    write /proc/sys/walt/sched_lib_name "recovery,magiskboot,Updater,updater,update_engine_sideload"
+    write /proc/sys/walt/sched_lib_mask_force 255 
+
+on property:vendor.adsp.ready=1
+    write /sys/class/power_supply/policy/authentic 1
+    
+    start vendor.health-default
+
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
+    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
+    wait /sys/class/udc/${ro.boot.usbcontroller} 1

@@ -1,0 +1,16 @@
+# ADB
+ro.adb.secure=0
+ro.boot.dynamic_partitions=true
+
+# Charger
+ro.charger.enable_suspend=true
+
+# Gatekeeper
+vendor.gatekeeper.disable_spu=true
+vendor.gatekeeper.is_security_level_spu=0
+
+# Keystore / Keymaster
+fbe.metadata.wrappedkey=true
+
+# FUSE passthrough
+persist.sys.fuse.passthrough.enable=true
