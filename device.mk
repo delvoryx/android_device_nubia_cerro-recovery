@@ -15,10 +15,15 @@ SHIPPING_API_LEVEL := 34
 
 # Dynamic partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_BUILD_SUPER_PARTITION  := false
+
+# No micro sdcard
+PRODUCT_CHARACTERISTICS := nosdcard
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += $(DEVICE_PATH)
 
+# Update engine
 PRODUCT_PACKAGES += \
     update_engine \
     update_engine_sideload \
