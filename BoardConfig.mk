@@ -161,6 +161,7 @@ BOARD_RECOVERY_FORMAT_DB_FS := true
 BOARD_SKIP_F2FS_SLOAD := true
 BOARD_HAS_NO_REAL_SDCARD := true
 TW_ALLOW_ANY_RECOVERY_IN_FSTAB := true
+TW_SKIP_ADDITIONAL_FSTAB := true
 
 # ==========================================
 # Display
@@ -213,6 +214,10 @@ TW_INCLUDE_F2FS_TOOLS := true
 # ==========================================
 TARGET_USES_LOGD := true
 TWRP_INCLUDE_LOGCAT := true
+TARGET_RECOVERY_DEVICE_MODULES += debuggerd
+TARGET_RECOVERY_DEVICE_MODULES += strace
+RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/debuggerd
+RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/strace
 
 # ==========================================
 # TWRP UI, Device Specifics & Haptics
